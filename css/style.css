@@ -207,6 +207,7 @@ body.is-leaving::after { opacity: 1; animation: none; }
    bar once scrolled. Always visible. */
 .site-header {
   position: fixed; inset: 0 0 auto; z-index: 100;
+  padding-top: env(safe-area-inset-top, 0px); /* dark bar also fills the phone's status bar area */
   color: var(--color-text-inverse);
   transition: transform 0.6s var(--ease-out), color 0.4s var(--ease-out);
 }

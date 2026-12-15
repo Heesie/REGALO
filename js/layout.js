@@ -98,7 +98,7 @@
         </div>
         <div class="site-footer__col" data-reveal>
           <p class="eyebrow muted">Follow</p>
-          <a class="footer-link" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
+          <a class="footer-link" href="https://www.instagram.com/house.of.regalo/" target="_blank" rel="noopener">Instagram</a>
         </div>
         <div class="site-footer__col" data-reveal>
           <p class="eyebrow muted">Help</p>

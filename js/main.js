@@ -48,21 +48,37 @@
     if (t) setTimeout(() => scrollToEl(t), 400);
   }
 
-  /* ---------- Header: transparent at the top, solid bar once scrolled, always visible ---------- */
+  /* ---------- Header: transparent at the top, solid bar once scrolled ----------
+     Desktop: always visible. Phone/tablet (<= 900px): hides while scrolling
+     down, comes back as soon as you scroll up, and is always there at the top. */
   const header = $('[data-header]');
+  const smallScreen = matchMedia('(max-width: 900px)');
   let lastY = scrollY;
+  let travel = 0;
+  const setHidden = (hide) => {
+    header.classList.toggle('is-hidden', hide);
+    document.body.classList.toggle('has-header-visible', !hide);
+  };
   const onScroll = () => {
-    const y = scrollY;
+    const y = Math.max(0, scrollY);
     if (header) {
       const top = y <= 24;
       header.classList.toggle('is-top', top);
-      // Header always stays visible, so the logo (back to home) is always in reach
-      header.classList.remove('is-hidden');
-      document.body.classList.add('has-header-visible');
+      if (!smallScreen.matches || top || document.body.classList.contains('menu-open')) {
+        travel = 0;
+        setHidden(false);
+      } else {
+        const d = y - lastY;
+        // count distance in one direction, so small jitters don't flip the header
+        travel = (d > 0) === (travel > 0) ? travel + d : d;
+        if (travel > 16) setHidden(true);
+        else if (travel < -8) setHidden(false);
+      }
     }
     lastY = y;
   };
   addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
   onScroll();
 
   /* ---------- Mobile menu ---------- */
