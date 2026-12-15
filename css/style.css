@@ -218,6 +218,12 @@ body.is-leaving::after { opacity: 1; animation: none; }
 }
 .site-header.is-top::before { opacity: 0; }
 .site-header.is-hidden { transform: translateY(-100%); }
+/* Phones: the dark bar continues up under the status bar (time, battery),
+   so no strip of the page shows above the navigation */
+@media (max-width: 900px) {
+  .site-header::before { top: -160px; }
+  .site-header.is-hidden { transform: translateY(calc(-100% - 160px)); }
+}
 /* While transparent: a soft shade from the top so the light text reads on any photo */
 .site-header::after {
   content: ''; position: absolute; inset: 0 0 auto; height: calc(100% + 48px); z-index: -2; pointer-events: none;
