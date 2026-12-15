@@ -223,6 +223,10 @@ body.is-leaving::after { opacity: 1; animation: none; }
 @media (max-width: 900px) {
   .site-header::before { top: -160px; }
   .site-header.is-hidden { transform: translateY(calc(-100% - 160px)); }
+  /* Safari on iPhone colours its status bar after the real background colour of a
+     fixed bar at the top (it ignores pseudo-elements), so give the bar one */
+  .site-header:not(.is-top) { background-color: var(--color-bg-inverse); }
+  .menu-open .site-header { background-color: transparent; }
 }
 /* While transparent: a soft shade from the top so the light text reads on any photo */
 .site-header::after {
