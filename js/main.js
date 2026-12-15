@@ -541,7 +541,6 @@
     const editorials = {
       3: `<article class="editorial editorial--dark">
             <div class="editorial__text">
-              <p class="eyebrow champagne">Material &amp; Craft</p>
               <p class="h2">Chosen for how it feels, and how it ages.</p>
               <p class="body-s">Mid-weight cotton, merino knits and wool blends. Every piece carries a short note on its fabric, weight and finishing.</p>
               <a class="link link--light" href="our-story.html"><span>Read about our fabrics</span><i aria-hidden="true">→</i></a>
@@ -550,7 +549,6 @@
           </article>`,
       10: `<article class="editorial editorial--terracotta editorial--reverse">
             <div class="editorial__text">
-              <p class="eyebrow champagne">Leisurewear</p>
               <p class="h2">Comfort, considered.</p>
               <p class="body-s">Tracksuits in soft cotton and wool, cut with the same care as our tailoring. From the morning walk to the evening terrace.</p>
               <button type="button" class="link link--light" data-filter-to="Leisurewear"><span>Shop Leisurewear</span><i aria-hidden="true">→</i></button>
@@ -721,7 +719,8 @@
     $('[data-look-title]').textContent = look.title;
     $('[data-look-desc]').textContent = look.desc;
     $('[data-look-count]').textContent = pieces.length;
-    $('[data-look-total]').textContent = R.shopOpen ? R.euro(pieces.reduce((t, it) => t + it.p.price, 0)) : 'Coming soon';
+    if (R.shopOpen) $('[data-look-total]').textContent = R.euro(pieces.reduce((t, it) => t + it.p.price, 0));
+    else { $('.look__total-row').hidden = true; const hint = $('.look__total > .caption'); if (hint) hint.hidden = true; }
 
     // Photo with numbered hotspots
     const frame = $('[data-look-frame]');
@@ -744,12 +743,12 @@
         <div class="look-item__body">
           <div class="look-item__top">
             <a class="look-item__name" href="product.html?id=${it.p.id}">${it.p.name}</a>
-            <span class="price">${R.euro(it.p.price)}</span>
+            ${R.shopOpen ? `<span class="price">${R.euro(it.p.price)}</span>` : ''}
           </div>
           <p class="caption muted">${it.p.cat}</p>
           <div class="look-item__opts">
             <div class="pdp__opt">${swatches(it.p, sel)}</div>
-            <div class="pdp__opt chips">${chips(it.p, null)}</div>
+            ${R.shopOpen ? `<div class="pdp__opt chips">${chips(it.p, null)}</div>` : ''}
           </div>
           <button type="button" class="btn btn--secondary look-item__add${sold || !R.shopOpen ? ' is-disabled' : ''}" data-look-add><span>${!R.shopOpen ? 'Coming soon' : sold ? 'Sold out' : 'Add to bag'}</span></button>
         </div>
@@ -781,7 +780,7 @@
     items.forEach((li, i) => {
       li.addEventListener('mouseenter', () => focusPiece(i, true));
       li.addEventListener('mouseleave', () => focusPiece(i, false));
-      $('[data-look-add]', li).addEventListener('click', (e) => confirmAdd(e.currentTarget, pieces[i].p.id, li));
+      if (R.shopOpen) $('[data-look-add]', li).addEventListener('click', (e) => confirmAdd(e.currentTarget, pieces[i].p.id, li));
     });
 
     // Add the full look: every available piece needs a size first
