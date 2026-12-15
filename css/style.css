@@ -223,10 +223,6 @@ body.is-leaving::after { opacity: 1; animation: none; }
 @media (max-width: 900px) {
   .site-header::before { top: -160px; }
   .site-header.is-hidden { transform: translateY(calc(-100% - 160px)); }
-  /* Safari on iPhone colours its status bar after the real background colour of a
-     fixed bar at the top (it ignores pseudo-elements), so give the bar one */
-  .site-header:not(.is-top) { background-color: var(--color-bg-inverse); }
-  .menu-open .site-header { background-color: transparent; }
 }
 /* While transparent: a soft shade from the top so the light text reads on any photo */
 .site-header::after {
@@ -401,11 +397,12 @@ body.is-leaving::after { opacity: 1; animation: none; }
 .hero__content { position: relative; display: grid; justify-items: center; gap: 36px; padding: 0 24px; margin-top: 60px; }
 .hero__title .split-line > span { transition-duration: 1.4s; }
 .hero__cta { animation: fadeUp 1.1s var(--ease-out) 0.9s both; }
-.scroll-indicator { position: absolute; left: 50%; bottom: 69px; transform: translateX(-50%); display: grid; justify-items: center; gap: 12px; }
-.scroll-indicator__line { position: relative; width: 1px; height: 56px; overflow: hidden; }
-.scroll-indicator__line::before { content: ''; position: absolute; inset: 0; background: var(--color-text-inverse); opacity: 0.25; }
-.scroll-indicator__line::after { content: ''; position: absolute; left: 0; top: -20px; width: 1px; height: 20px; background: var(--color-text-inverse); animation: scrollLine 2.2s var(--ease-in-out) infinite; }
-@keyframes scrollLine { 0% { top: -20px; } 70%, 100% { top: 56px; } }
+.scroll-indicator { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; opacity: 0.55; }
+.scroll-indicator .eyebrow { font-size: 10px; }
+.scroll-indicator__line { position: relative; width: 1px; height: 36px; overflow: hidden; }
+.scroll-indicator__line::before { content: ''; position: absolute; inset: 0; background: var(--color-text-inverse); opacity: 0.18; }
+.scroll-indicator__line::after { content: ''; position: absolute; left: 0; top: -12px; width: 1px; height: 12px; background: var(--color-text-inverse); opacity: 0.7; animation: scrollLine 2.6s var(--ease-in-out) infinite; }
+@keyframes scrollLine { 0% { top: -12px; } 70%, 100% { top: 36px; } }
 
 .stack-panel { position: relative; z-index: 1; box-shadow: 0 -24px 48px rgba(33, 26, 23, 0.18); }
 
@@ -541,7 +538,7 @@ body.is-leaving::after { opacity: 1; animation: none; }
 .join__form { width: min(760px, 100%); display: grid; gap: 36px; justify-items: center; text-align: left; }
 .join__row { width: 100%; display: flex; align-items: center; gap: 24px; }
 .join__row .field { flex: 1; }
-.join__checks { display: flex; gap: 48px; flex-wrap: wrap; justify-content: center; }
+.join__checks { width: 100%; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; } /* stacked, left-aligned with the email field */
 .join__success { display: none; text-align: center; gap: 12px; justify-items: center; }
 .join.is-done .join__form { display: none; }
 .join.is-done .join__success { display: grid; animation: fadeUp 0.8s var(--ease-out) both; }
@@ -594,9 +591,9 @@ body.is-leaving::after { opacity: 1; animation: none; }
    ========================================================================== */
 .page-hero {
   position: relative; overflow: hidden; color: var(--color-text-inverse);
-  height: 760px; height: min(760px, 92svh); min-height: 520px; background: var(--rg-espresso-500);
-  display: grid; align-items: end; justify-items: center; text-align: center;
-  padding: 0 var(--gutter) clamp(64px, 10vw, 160px);
+  height: 100vh; height: 100svh; min-height: 520px; background: var(--rg-espresso-500); /* full height, like the home hero */
+  display: grid; align-items: center; justify-items: center; text-align: center;
+  padding: var(--header-h) var(--gutter) 120px;
 }
 .page-hero__media { position: absolute; inset: 0; }
 .page-hero__media img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
@@ -641,10 +638,11 @@ body.is-leaving::after { opacity: 1; animation: none; }
    ========================================================================== */
 /* Fits one desktop screen: the image height follows the viewport height */
 .shop-hero {
-  --shop-hero-img: clamp(360px, calc(100svh - var(--header-h) - 150px), 640px);
+  position: relative;
+  --shop-hero-img: clamp(360px, calc(100svh - var(--header-h) - 200px), 640px);
   background: var(--rg-terracotta-600); color: var(--color-text-inverse);
   min-height: 100svh;
-  padding: calc(var(--header-h) + 48px) var(--gutter) 64px;
+  padding: calc(var(--header-h) + 48px) var(--gutter) 120px;
   display: grid; grid-template-columns: minmax(0, 560px) auto; justify-content: space-between; align-items: end; gap: clamp(40px, 6.67vw, 96px);
 }
 .shop-hero__text { display: grid; gap: 28px; justify-items: start; }
@@ -956,6 +954,7 @@ body.is-leaving::after { opacity: 1; animation: none; }
   .collage__b, .collage__c { flex: 1 1 40%; }
 
   .shop-hero { grid-template-columns: 1fr; min-height: 0; padding-bottom: 48px; }
+  .shop-hero .scroll-indicator { display: none; }
   .shop-hero__media { height: auto; width: 100%; max-width: 480px; }
   .shop-hero__media.passe { padding: 16px; }
   .category-grid, .card-grid, .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1013,7 +1012,7 @@ body.is-leaving::after { opacity: 1; animation: none; }
   .display-l { font-size: clamp(30px, 8.6vw, 36px); }
   .display-xl { font-size: clamp(38px, 11vw, 44px); }
   .h1 { font-size: clamp(28px, 7.6vw, 32px); }
-  .page-hero { height: min(640px, 85svh); }
+  .page-hero { height: 100svh; padding-bottom: 96px; }
   .section-pad { padding-block: 88px; }
   .manifesto .eyebrow { margin-bottom: 28px; }
   .manifesto .btn { margin-top: 36px; }
@@ -1023,7 +1022,7 @@ body.is-leaving::after { opacity: 1; animation: none; }
   .summary__row .h3 { font-size: 20px; }
   .dialog__panel { padding: 28px 20px; }
   .hero__content { gap: 28px; }
-  .scroll-indicator { bottom: 40px; }
+  .scroll-indicator { bottom: 28px; }
   .quick-add { left: 8px; right: 8px; bottom: 8px; padding: 14px; gap: 12px; }
   .quick-add .chip { width: 38px; height: 34px; }
   .quick-add__label { width: auto; }
@@ -1033,4 +1032,15 @@ body.is-leaving::after { opacity: 1; animation: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   [data-reveal], .media-reveal, .split-line > span { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}
+
+/* Phones: Safari on iPhone decides the colour of its status bar area from a fixed
+   bar that touches the top of the page and has a solid background colour from the
+   start (it ignores pseudo-elements and late colour changes). So on phones the
+   navigation is always a solid espresso bar, also at the top of the page. */
+@media (max-width: 900px) {
+  .site-header, .site-header.is-top, .site-header--on-light.is-top { background-color: var(--color-bg-inverse); color: var(--color-text-inverse); }
+  .site-header.is-top::before { opacity: 1; }
+  .site-header.is-top::after { opacity: 0; }
+  .site-header--on-light.is-top .nav-lock { filter: brightness(0) invert(1); opacity: 1; }
 }
