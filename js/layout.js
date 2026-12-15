@@ -2,12 +2,23 @@
    Each page calls Regalo.header({ active }) / Regalo.footer() from an inline
    script, so the markup is in place before first paint (no layout flash). */
 (function () {
+  // Webshop switch: false = shop is locked. The Shop page cannot be opened, the
+  // Shop link in the navigation shows a lock and nothing can be ordered.
+  // Set to true when the collection launches.
+  const shopOpen = false;
+
   const logo = (cls = '') => `<span class="logo ${cls}" role="img" aria-label="REGALO"></span>`;
 
   const navItem = (href, label, key, active) =>
     `<a class="nav-item${active === key ? ' is-active' : ''}" href="${href}"${active === key ? ' aria-current="page"' : ''}>
        <span>${label}</span><i class="nav-item__dash" aria-hidden="true"></i>
      </a>`;
+
+  // Shop while closed: visible with a lock, not clickable
+  const lockedNavItem = () =>
+    `<span class="nav-item nav-item--locked" aria-disabled="true" title="Coming soon">
+       <span>Shop <img class="nav-lock" src="assets/svg/lock.svg" alt="" width="9" height="12"></span><i class="nav-item__dash" aria-hidden="true"></i>
+     </span>`;
 
   const langSwitch = () =>
     `<div class="lang-switch" role="group" aria-label="Language">
@@ -25,7 +36,8 @@
     <a class="site-header__logo" href="index.html" aria-label="REGALO home">${logo()}</a>
     <nav class="site-header__nav" aria-label="Main">
       ${navItem('our-story.html', 'Our Story', 'story', active)}
-      ${navItem('shop.html', 'Shop', 'shop', active)}
+      ${navItem('shop.html', 'The Collection', 'collection', active)}
+      ${shopOpen ? navItem('collection.html', 'Shop', 'shop', active) : lockedNavItem()}
     </nav>
     <div class="site-header__tools">
       ${langSwitch()}
@@ -43,7 +55,8 @@
   <nav class="mobile-menu__nav" aria-label="Mobile">
     <a href="index.html" class="mobile-menu__link${active === 'home' ? ' is-active' : ''}"><span>Home</span></a>
     <a href="our-story.html" class="mobile-menu__link${active === 'story' ? ' is-active' : ''}"><span>Our Story</span></a>
-    <a href="shop.html" class="mobile-menu__link${active === 'shop' ? ' is-active' : ''}"><span>Shop</span></a>
+    <a href="shop.html" class="mobile-menu__link${active === 'collection' ? ' is-active' : ''}"><span>The Collection</span></a>
+    ${shopOpen ? `<a href="collection.html" class="mobile-menu__link${active === 'shop' ? ' is-active' : ''}"><span>Shop</span></a>` : `<span class="mobile-menu__link mobile-menu__link--locked" aria-disabled="true"><span>Shop <img class="nav-lock" src="assets/svg/lock.svg" alt="" width="14" height="19"></span></span>`}
   </nav>
   <div class="mobile-menu__foot">
     ${langSwitch()}
@@ -80,8 +93,8 @@
         <div class="site-footer__col" data-reveal>
           <p class="eyebrow muted">Explore</p>
           <a class="footer-link" href="our-story.html">Our Story</a>
-          <a class="footer-link" href="shop.html">Shop</a>
-          <a class="footer-link" href="collection.html">The Collection</a>
+          <a class="footer-link" href="shop.html">The Collection</a>
+          ${shopOpen ? '<a class="footer-link" href="collection.html">Shop</a>' : '<span class="footer-link footer-link--locked" aria-disabled="true">Shop <img class="nav-lock" src="assets/svg/lock.svg" alt="" width="9" height="12"></span>'}
         </div>
         <div class="site-footer__col" data-reveal>
           <p class="eyebrow muted">Follow</p>
@@ -114,5 +127,7 @@
     document.currentScript.insertAdjacentHTML('afterend', html);
   }
 
-  window.Regalo = Object.assign(window.Regalo || {}, { header, footer, checkoutHeader });
+  window.Regalo = Object.assign(window.Regalo || {}, { shopOpen, header, footer, checkoutHeader });
+  // Shop page itself is not reachable while closed
+  if (!shopOpen && /collection\.html$/.test(location.pathname)) location.replace('shop.html#join');
 })();

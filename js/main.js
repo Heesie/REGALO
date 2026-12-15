@@ -48,7 +48,7 @@
     if (t) setTimeout(() => scrollToEl(t), 400);
   }
 
-  /* ---------- Header: hide on scroll down, show on scroll up ---------- */
+  /* ---------- Header: transparent at the top, solid bar once scrolled, always visible ---------- */
   const header = $('[data-header]');
   let lastY = scrollY;
   const onScroll = () => {
@@ -56,10 +56,9 @@
     if (header) {
       const top = y <= 24;
       header.classList.toggle('is-top', top);
-      const hide = y > lastY && !top && !document.body.classList.contains('menu-open');
-      if (top) header.classList.remove('is-hidden');
-      else if (Math.abs(y - lastY) > 4) header.classList.toggle('is-hidden', hide);
-      document.body.classList.toggle('has-header-visible', !header.classList.contains('is-hidden'));
+      // Header always stays visible, so the logo (back to home) is always in reach
+      header.classList.remove('is-hidden');
+      document.body.classList.add('has-header-visible');
     }
     lastY = y;
   };
@@ -164,11 +163,12 @@
 
   /* ---------- Bag (localStorage) ---------- */
   const KEY = 'regalo-bag';
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+  const read = () => { if (!R.shopOpen) return []; try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
   const write = (items) => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} renderBag(); };
   const bag = $('[data-bag]');
 
   function addToBag(id, colour, size) {
+    if (!R.shopOpen) { toast('The shop opens soon. Join the list to hear first.'); return; }
     const items = read();
     const key = `${id}|${colour}|${size}`;
     const hit = items.find((i) => i.key === key);
@@ -203,7 +203,7 @@
     if (list) {
       list.innerHTML = items.length
         ? items.map((i) => lineItem(i)).join('')
-        : `<div class="bag__empty"><p class="body muted">Your bag is empty.</p><a class="link" href="collection.html"><span>Discover the collection</span><i aria-hidden="true">→</i></a></div>`;
+        : `<div class="bag__empty"><p class="body muted">Your bag is empty.</p><a class="link" href="${R.shopOpen ? 'collection.html' : 'shop.html'}"><span>Discover the collection</span><i aria-hidden="true">→</i></a></div>`;
     }
     $$('[data-bag-subtotal]').forEach((el) => (el.textContent = R.euro(subtotal(items))));
     $('[data-bag-checkout]')?.classList.toggle('is-disabled', !items.length);
@@ -246,6 +246,9 @@
     `<button type="button" class="chip${s === sel ? ' is-selected' : ''}" data-size="${s}" ${p.unavailable.includes(s) ? 'disabled aria-label="' + s + ' unavailable"' : ''} aria-pressed="${s === sel}">${s}</button>`).join('');
 
   function card(p, { locked = false, delay = 0, reveal = true } = {}) {
+    // Shop closed: every card becomes a locked card. These grids have their own
+    // reveal (queued scroll reveal), so the card must not also wait for data-reveal.
+    if (!R.shopOpen && !locked) { locked = true; reveal = false; }
     const meta = `${p.cat}  ·  ${p.colours.length} colours`;
     if (locked) {
       return `<a class="product-card product-card--locked" href="shop.html#join" style="--d:${delay}s"${reveal ? ' data-reveal' : ''}>
@@ -552,7 +555,7 @@
               <p class="body-s">Tracksuits in soft cotton and wool, cut with the same care as our tailoring. From the morning walk to the evening terrace.</p>
               <button type="button" class="link link--light" data-filter-to="Leisurewear"><span>Shop Leisurewear</span><i aria-hidden="true">→</i></button>
             </div>
-            <div class="editorial__media"><img src="assets/img/ed-leisure.jpg" alt="Man in white on a terrace overlooking the sea" loading="lazy"></div>
+            <div class="editorial__media"><img src="assets/img/ed-leisure.jpg" alt="Two men relaxing on a terrace above Tuscan hills" loading="lazy"></div>
           </article>`,
     };
     const list = () => {
@@ -671,8 +674,15 @@
     $('[data-p-main]').alt = `${p.name}, front view`;
     if (p.id !== 'crew-tee') $('[data-p-back]').src = R.img(R.products[(R.products.indexOf(p) + 5) % R.products.length].img);
     const add = $('[data-add]');
-    if (p.tag === 'sold') { add.classList.add('is-disabled'); $('span', add).textContent = 'Sold out'; }
-    add.addEventListener('click', () => confirmAdd(add, p.id, pdp));
+    if (!R.shopOpen) {
+      $('[data-p-price]').textContent = 'Coming soon';
+      add.insertAdjacentHTML('beforebegin', '<p class="caption muted shop-locked-note"><img src="assets/svg/lock.svg" alt="" width="12" height="16"> The shop is not open yet. Join the list to hear first when the collection launches.</p>');
+      $('span', add).textContent = 'Join the list';
+      add.addEventListener('click', () => { location.href = 'shop.html#join'; });
+    } else {
+      if (p.tag === 'sold') { add.classList.add('is-disabled'); $('span', add).textContent = 'Sold out'; }
+      add.addEventListener('click', () => confirmAdd(add, p.id, pdp));
+    }
 
     // Complete the look: three other pieces
     const look = $('[data-look]');
@@ -711,7 +721,7 @@
     $('[data-look-title]').textContent = look.title;
     $('[data-look-desc]').textContent = look.desc;
     $('[data-look-count]').textContent = pieces.length;
-    $('[data-look-total]').textContent = R.euro(pieces.reduce((t, it) => t + it.p.price, 0));
+    $('[data-look-total]').textContent = R.shopOpen ? R.euro(pieces.reduce((t, it) => t + it.p.price, 0)) : 'Coming soon';
 
     // Photo with numbered hotspots
     const frame = $('[data-look-frame]');
@@ -741,7 +751,7 @@
             <div class="pdp__opt">${swatches(it.p, sel)}</div>
             <div class="pdp__opt chips">${chips(it.p, null)}</div>
           </div>
-          <button type="button" class="btn btn--secondary look-item__add${sold ? ' is-disabled' : ''}" data-look-add><span>${sold ? 'Sold out' : 'Add to bag'}</span></button>
+          <button type="button" class="btn btn--secondary look-item__add${sold || !R.shopOpen ? ' is-disabled' : ''}" data-look-add><span>${!R.shopOpen ? 'Coming soon' : sold ? 'Sold out' : 'Add to bag'}</span></button>
         </div>
       </li>`;
     }).join('');
@@ -776,7 +786,12 @@
 
     // Add the full look: every available piece needs a size first
     const addAll = $('[data-look-add-all]');
+    if (!R.shopOpen) {
+      $('span', addAll).textContent = 'Join the list';
+      addAll.insertAdjacentHTML('beforebegin', '<p class="caption muted shop-locked-note"><img src="assets/svg/lock.svg" alt="" width="12" height="16"> The shop is not open yet. Join the list to hear first when the collection launches.</p>');
+    }
     addAll.addEventListener('click', () => {
+      if (!R.shopOpen) { location.href = 'shop.html#join'; return; }
       const todo = items.filter((li) => !li.classList.contains('is-sold'));
       const missing = todo.filter((li) => !selected(li).size);
       if (missing.length) {
@@ -865,7 +880,8 @@
      Page: Checkout
      ===================================================================== */
   const checkout = $('[data-checkout]');
-  if (checkout) {
+  if (checkout && !R.shopOpen) location.replace('shop.html#join');
+  if (checkout && R.shopOpen) {
     const renderSummary = () => {
       const items = read();
       $('[data-summary-items]').innerHTML = items.length

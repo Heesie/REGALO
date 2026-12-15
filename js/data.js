@@ -41,44 +41,43 @@
   // Lookbook (CMS): each look lists the pieces worn, the colour as styled and
   // where the hotspot sits on the photo (x / y in % of the image).
   const looks = [
-    { id: 'look-01', title: 'Linen at noon', img: 'look-01', w: 1052, h: 1400,
-      desc: 'An unstructured linen blazer over a fine tank, with wide pleated trousers that move with you. Made for long, warm afternoons.',
+    { id: 'look-01', title: 'Stone and shade', img: 'look-01', w: 933, h: 1400,
+      desc: 'A fine knit polo in deep espresso, tucked into wide trousers in ecru. Easy tailoring for long afternoons on the terrace.',
       items: [
-        { id: 'linen-blazer', colour: 'Ecru', x: 36, y: 34 },
-        { id: 'tank', colour: 'Ecru', x: 54, y: 29 },
-        { id: 'wide', colour: 'Stone', x: 52, y: 62 },
+        { id: 'polo', colour: 'Espresso', x: 52, y: 26 },
+        { id: 'wide', colour: 'Ecru', x: 52, y: 62 },
       ] },
-    { id: 'look-02', title: 'The white edit', img: 'look-02', w: 933, h: 1400,
-      desc: 'A cable knit, pleated trousers and a linen blazer slung over the shoulder. Tonal whites, easy from morning to evening.',
+    { id: 'look-02', title: 'Bougainvillea', img: 'look-02', w: 1050, h: 1400,
+      desc: 'A fine knit polo and pleated trousers, both in soft ecru. Tonal and light, from the late breakfast to the evening walk.',
       items: [
-        { id: 'cable-knit', colour: 'Ecru', x: 31, y: 47 },
-        { id: 'linen-blazer', colour: 'Ecru', x: 47, y: 55 },
-        { id: 'pleated', colour: 'Ecru', x: 34, y: 72 },
+        { id: 'polo', colour: 'Sand', x: 60, y: 42 },
+        { id: 'pleated', colour: 'Ecru', x: 48, y: 78 },
       ] },
-    { id: 'look-03', title: 'Path through the hills', img: 'look-03', w: 787, h: 1400,
-      desc: 'A ribbed mock-neck in deep espresso with wide trousers in sand. Texture over contrast, for cooler days by the coast.',
+    { id: 'look-03', title: 'Afternoon shade', img: 'look-03', w: 933, h: 1400,
+      desc: 'A crisp long-sleeve in ecru with wide trousers in espresso. Sharp lines, soft fabric, made to move.',
       items: [
-        { id: 'mock-neck', colour: 'Espresso', x: 50, y: 31 },
-        { id: 'wide', colour: 'Sand', x: 50, y: 62 },
+        { id: 'longsleeve', colour: 'Ecru', x: 62, y: 10 },
+        { id: 'wide', colour: 'Espresso', x: 45, y: 60 },
       ] },
-    { id: 'look-04', title: 'Via Monte Napoleone', img: 'look-04', w: 933, h: 1400,
-      desc: 'A fine knit polo tucked into pleated trousers. Quietly sharp, from the office to the aperitivo.',
+    { id: 'look-04', title: 'The founder\'s muse', img: 'look-04', w: 1050, h: 1400,
+      desc: 'An espresso knit worn open at the collar, with relaxed chinos in ecru. Quietly confident, warm in tone.',
       items: [
-        { id: 'polo', colour: 'Espresso', x: 52, y: 28 },
-        { id: 'pleated', colour: 'Sand', x: 45, y: 62 },
+        { id: 'polo', colour: 'Espresso', x: 36, y: 50 },
+        { id: 'chino', colour: 'Ecru', x: 30, y: 84 },
       ] },
-    { id: 'look-05', title: 'Afternoon shade', img: 'look-05', w: 1120, h: 1400,
-      desc: 'A linen overshirt in olive, a knit thrown over the shoulders and relaxed chinos. Layered, light and unhurried.',
+    { id: 'look-05', title: 'Long table', img: 'look-05', w: 933, h: 1400,
+      desc: 'Three ways to wear the collection: ecru polos, an espresso tee, wide trousers in both tones. Made for long lunches with friends.',
       items: [
-        { id: 'overshirt', colour: 'Olive', x: 55, y: 62 },
-        { id: 'cardigan', colour: 'Sand', x: 78, y: 50 },
-        { id: 'chino', colour: 'Sand', x: 44, y: 93 },
+        { id: 'polo', colour: 'Sand', x: 14, y: 40 },
+        { id: 'crew-tee', colour: 'Espresso', x: 43, y: 53 },
+        { id: 'wool', colour: 'Espresso', x: 15, y: 62 },
+        { id: 'wide', colour: 'Ecru', x: 58, y: 63 },
       ] },
-    { id: 'look-06', title: 'Golden hour', img: 'look-06', w: 785, h: 1400,
-      desc: 'A ribbed knit polo with wool trousers in espresso. Warm tones for the drive home.',
+    { id: 'look-06', title: 'Golden hour', img: 'look-06', w: 1050, h: 1400,
+      desc: 'A textured knit polo in ivory with relaxed linen trousers. Natural fibres for the warmest hours of the day.',
       items: [
-        { id: 'polo', colour: 'Sand', x: 55, y: 55 },
-        { id: 'wool', colour: 'Espresso', x: 55, y: 79 },
+        { id: 'polo', colour: 'Sand', x: 64, y: 56 },
+        { id: 'linen', colour: 'Ecru', x: 35, y: 82 },
       ] },
   ];
 
@@ -93,7 +92,11 @@
 
   const euro = (n) => '€ ' + n.toFixed(2).replace('.', ',');
 
+  // Webshop switch lives in js/layout.js (loaded first on every page)
+  const shopOpen = !!(window.Regalo && window.Regalo.shopOpen);
+
   window.Regalo = Object.assign(window.Regalo || {}, {
+    shopOpen,
     products,
     looks,
     findLook: (id) => looks.find((l) => l.id === id),
